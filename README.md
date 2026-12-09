@@ -203,3 +203,50 @@ Switch with `git checkout week-05`. The graded Lab Task of each week is not incl
 - **Department:** Computer Science, Faculty of Science and Technology, AIUB
 - **Semester:** Fall 26-27
 - **Session:** Week 8 (starter, code from Week 7)
+
+## Week 8 — REST API (Express + axios)
+
+The student list now lives on a small Express server (`server/index.js`, port 3000) instead of on the device. The app talks to it through a shared axios instance (`services/api.ts`).
+
+### Run it
+
+```bash
+# terminal 1 — the server
+cd server
+npm install
+node index.js
+
+# terminal 2 — the app (project root)
+npm install
+npx expo start
+```
+
+On a physical phone, change `BASE_URL` in `services/api.ts` from `localhost` to your computer's local IP address.
+
+### API
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | `/students` | List all students. `?q=` filters by name or department |
+| GET | `/students/:id` | One student, or 404 |
+| POST | `/students` | Create a student (server assigns the id) |
+| PATCH | `/students/:id` | Update only the fields sent |
+| DELETE | `/students/:id` | Remove a student |
+
+### Lab task features
+
+1. **GET `/students/:id`**: `StudentDetail` refetches the student from the server when the card opens.
+2. **PATCH `/students/:id`**: "Edit Bio" in `StudentDetail` sends `{ bio }` and dispatches the new `UPDATE_STUDENT` action.
+3. **Server-side search**: the search bar sends `debouncedQuery` as `?q=` and shows the list the server returns.
+
+### Server-side vs client-side search: trade-offs
+
+| | Server-side (`?q=`) | Client-side (`filter` in the app) |
+| --- | --- | --- |
+| Speed per search | Slower: one network request each time | Instant: data is already on the device |
+| Scales to large data | Yes: only matching rows are sent | No: the whole list must be downloaded first |
+| Offline | Does not work | Works on the data already loaded |
+| Failure modes | Network errors, timeouts | None after the first load |
+| Shared logic | One search implementation for every client | Each client re-implements the filter |
+
+The debounce from Week 6 matters more with server-side search, because it cuts the number of requests sent while the user is typing.
